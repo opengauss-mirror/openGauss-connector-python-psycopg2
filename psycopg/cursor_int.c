@@ -64,7 +64,17 @@ curs_get_cast(cursorObject *self, PyObject *oid)
         */
         if (PyLong_Check(oid)) {
             long value = convert_time_oid_to_interval_oid(PyLong_AsLong(oid));
-            oid = PyLong_FromLong(value);
+            PyObject *converted = PyLong_FromLong(value);
+
+            if (converted == NULL) {
+                return NULL;
+            }
+            cast = PyDict_GetItem(psyco_types, converted);
+            Py_DECREF(converted);
+            if (cast) {
+                return cast;
+            }
+            return psyco_default_cast;
         }
     }
     cast = PyDict_GetItem(psyco_types, oid);
